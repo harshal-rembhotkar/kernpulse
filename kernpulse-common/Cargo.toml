@@ -1,0 +1,15 @@
+[package]
+name = "kernpulse-common"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Shared no_std ABI types between kernpulse eBPF kernel programs and user space"
+
+[features]
+default = []
+user = ["dep:aya"]
+
+[dependencies]
+aya = { version = "0.16", optional = true }

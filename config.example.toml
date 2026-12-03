@@ -1,0 +1,30 @@
+# kernpulse production configuration
+# Send SIGHUP to reload [filters] and [probes] flags in-kernel without detaching probes.
+
+[probes]
+process = true
+tcp = true
+io = true
+
+[filters]
+# pid = 1234
+# uid = 1000
+# cgroup_id = 4096
+slow_io_threshold_ms = 10
+
+[outputs]
+ndjson_stdout = true
+# ndjson_file = "/var/log/kernpulse/events.ndjson"
+ndjson_max_bytes = 52428800
+ndjson_max_files = 5
+metrics_addr = "127.0.0.1:9464"
+
+[enrichment]
+max_entries = 4096
+ttl_secs = 60
+enable_procfs = true
+
+[runtime]
+poll_interval_ms = 1000
+event_channel_capacity = 8192
+drop_caps = true

@@ -1,0 +1,29 @@
+[package]
+name = "kernpulse-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Core eBPF loader, RingBuf consumer, enrichment, aggregation, and exporters for kernpulse"
+
+[dependencies]
+anyhow.workspace = true
+aya.workspace = true
+aya-log.workspace = true
+caps.workspace = true
+chrono.workspace = true
+kernpulse-common.workspace = true
+libc.workspace = true
+prometheus-client.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+toml.workspace = true
+tracing.workspace = true
+
+[build-dependencies]
+anyhow.workspace = true
+aya-build.workspace = true

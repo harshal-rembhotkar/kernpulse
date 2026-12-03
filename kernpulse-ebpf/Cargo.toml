@@ -1,0 +1,20 @@
+[package]
+name = "kernpulse-ebpf"
+version.workspace = true
+edition = "2021"
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+aya-ebpf = "0.3"
+aya-log-ebpf = "0.3"
+kernpulse-common = { path = "../kernpulse-common" }
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "kernpulse-ebpf"
+path = "src/main.rs"

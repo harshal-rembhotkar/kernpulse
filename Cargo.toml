@@ -1,0 +1,43 @@
+[workspace]
+resolver = "2"
+members = [
+    "kernpulse-common",
+    "kernpulse-ebpf",
+    "kernpulse-core",
+    "kernpulse-cli",
+]
+default-members = [
+    "kernpulse-common",
+    "kernpulse-core",
+    "kernpulse-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+authors = ["Harshal Rembhotkar"]
+repository = "https://github.com/harshal-rembhotkar/kernpulse"
+
+[workspace.dependencies]
+anyhow = "1.0"
+aya = "0.16"
+aya-build = "0.2"
+aya-log = "0.4"
+caps = "0.5"
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4.6", features = ["derive", "env"] }
+crossterm = "0.29"
+libc = "0.2"
+prometheus-client = "0.26"
+ratatui = "0.30"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+tokio = { version = "1.54", features = ["full"] }
+tokio-util = "0.7"
+toml = "0.8"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json", "fmt"] }
+kernpulse-common = { path = "kernpulse-common", features = ["user"] }
+kernpulse-core = { path = "kernpulse-core" }
