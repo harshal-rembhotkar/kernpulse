@@ -190,26 +190,26 @@ pub async fn run_tui(
                 }
             }
             _ = render_tick.tick() => {
-                if event::poll(Duration::from_millis(0))? {
-                    if let Event::Key(key) = event::read()? {
-                        match key.code {
-                            KeyCode::Char('q') => {
-                                cancel.cancel();
-                                break;
-                            }
-                            KeyCode::Char('c') if key.modifiers.contains(KeyModifiers::CONTROL) => {
-                                cancel.cancel();
-                                break;
-                            }
-                            KeyCode::Char('p') => state.paused = !state.paused,
-                            KeyCode::Char('c') => {
-                                state.proc_rows.clear();
-                                state.tcp_rows.clear();
-                                state.slow_io_rows.clear();
-                            }
-                            KeyCode::Char('r') => state.delta_hist = !state.delta_hist,
-                            _ => {}
+                if event::poll(Duration::from_millis(0))?
+                    && let Event::Key(key) = event::read()?
+                {
+                    match key.code {
+                        KeyCode::Char('q') => {
+                            cancel.cancel();
+                            break;
                         }
+                        KeyCode::Char('c') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+                            cancel.cancel();
+                            break;
+                        }
+                        KeyCode::Char('p') => state.paused = !state.paused,
+                        KeyCode::Char('c') => {
+                            state.proc_rows.clear();
+                            state.tcp_rows.clear();
+                            state.slow_io_rows.clear();
+                        }
+                        KeyCode::Char('r') => state.delta_hist = !state.delta_hist,
+                        _ => {}
                     }
                 }
                 terminal.draw(|f| draw_ui(f, &state))?;

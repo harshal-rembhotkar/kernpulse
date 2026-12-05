@@ -29,10 +29,10 @@ pub fn spawn_ringbuf_consumer(
                     tracing::debug!("RingBuf consumer cancelled, draining remaining entries");
                     let rb = async_fd.get_mut();
                     while let Some(item) = rb.next() {
-                        if let Ok(event) = decode_ringbuf_record(&item) {
-                            if tx.try_send(event).is_err() {
-                                userspace_dropped.fetch_add(1, Ordering::Relaxed);
-                            }
+                        if let Ok(event) = decode_ringbuf_record(&item)
+                            && tx.try_send(event).is_err()
+                        {
+                            userspace_dropped.fetch_add(1, Ordering::Relaxed);
                         }
                     }
                     break;

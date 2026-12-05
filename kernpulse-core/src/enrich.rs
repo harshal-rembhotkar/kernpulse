@@ -120,15 +120,13 @@ impl Enricher {
             };
         }
 
-        if !refresh {
-            if let Some((cmdline, workload)) = self.pid_cache.get(&pid) {
-                self.hits.fetch_add(1, Ordering::Relaxed);
-                return ProcessContext {
-                    username,
-                    cmdline,
-                    workload,
-                };
-            }
+        if !refresh && let Some((cmdline, workload)) = self.pid_cache.get(&pid) {
+            self.hits.fetch_add(1, Ordering::Relaxed);
+            return ProcessContext {
+                username,
+                cmdline,
+                workload,
+            };
         }
 
         self.misses.fetch_add(1, Ordering::Relaxed);
