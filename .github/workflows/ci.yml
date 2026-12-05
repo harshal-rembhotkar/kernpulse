@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  CARGO_TERM_COLOR: always
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-test-ebpf:
+    name: Format, Clippy, Unit & Live Kernel eBPF Tests
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable + nightly (rust-src)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Install nightly toolchain with rust-src for eBPF target
+        run: rustup toolchain install nightly --profile minimal --component rust-src
+
+      - name: Install bpf-linker (v0.13.0)
+        run: |
+          if ! command -v zstd >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends zstd
+          fi
+          mkdir -p "$HOME/.cargo/bin"
+          curl -fsSL https://github.com/aya-rs/bpf-linker/releases/download/v0.13.0/bpf-linker-x86_64-unknown-linux-musl.tar.zst \
+            | tar --zstd -xf - -C "$HOME/.cargo/bin"
+          chmod +x "$HOME/.cargo/bin/bpf-linker"
+          bpf-linker --version
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Print runner kernel and BTF info
+        run: |
+          uname -a
+          ls -lh /sys/kernel/btf/vmlinux || true
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run Clippy
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Run unprivileged unit & ELF/BTF tests
+        run: cargo test --verbose
+
+      - name: Run live kernel eBPF integration test (privileged)
+        run: |
+          CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER=sudo \
+            cargo test --test integration_ebpf -- --ignored --nocapture
+
+      - name: Build CLI & smoke-test preflight check
+        run: |
+          cargo build --bin kernpulse
+          sudo ./target/debug/kernpulse check
+          ./target/debug/kernpulse config init > /dev/null
+
+  docker:
+    name: Docker Image Build
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build container image (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

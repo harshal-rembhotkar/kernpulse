@@ -1,5 +1,7 @@
 # kernpulse
 
+[![CI](https://github.com/harshal-rembhotkar/kernpulse/actions/workflows/ci.yml/badge.svg)](https://github.com/harshal-rembhotkar/kernpulse/actions/workflows/ci.yml)
+
 **Production-grade Linux kernel observability agent built in pure Rust with eBPF ([Aya](https://aya-rs.dev)).**
 
 `kernpulse` embeds CO-RE eBPF bytecode into a single user-space binary and delivers low-overhead, real-time visibility into Linux hosts and Kubernetes nodes across **process lifecycle**, **TCP network health**, and **VFS I/O latency histograms** — with zero busy-wait polling, bounded memory enrichment, Prometheus `/metrics`, structured NDJSON streaming, and a live `ratatui` TUI.
@@ -138,8 +140,9 @@ cargo test
 cargo fmt --all -- --check
 cargo clippy --all-targets -- -D warnings
 
-# Privileged end-to-end kernel integration test (loads all 12 probes, runs synthetic workloads)
-sudo -E cargo test -- --ignored --nocapture
+# Privileged end-to-end kernel integration test (compiles as user, runs binary under sudo)
+CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER=sudo \
+  cargo test --test integration_ebpf -- --ignored --nocapture
 
 # CPU & wall-time overhead benchmark
 sudo ./scripts/bench-overhead.sh 500

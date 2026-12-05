@@ -40,9 +40,9 @@ fn embedded_ebpf_elf_is_valid_bpf_with_btf() {
 /// capture, tests in-place BPF filter updates, and validates Prometheus `/metrics` output.
 ///
 /// Run with:
-/// `sudo -E cargo test --workspace -- --ignored --nocapture`
+/// `CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER=sudo cargo test --test integration_ebpf -- --ignored --nocapture`
 #[tokio::test]
-#[ignore = "requires CAP_BPF + CAP_PERFMON or root (run via: sudo -E cargo test -- --ignored)"]
+#[ignore = "requires CAP_BPF + CAP_PERFMON or root (run via: CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER=sudo cargo test --test integration_ebpf -- --ignored)"]
 async fn end_to_end_kernel_probes_and_metrics() {
     let mut cfg = AppConfig::default();
     cfg.outputs.ndjson_stdout = false;
